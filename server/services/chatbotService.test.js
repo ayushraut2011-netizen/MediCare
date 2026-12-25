@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_CHAT_QUESTION_LENGTH, validateChatRequest } from "./chatbotService.js";
+import {
+  isOpenAIConfigured,
+  MAX_CHAT_QUESTION_LENGTH,
+  validateChatRequest,
+} from "./chatbotService.js";
+
+test("detects missing and placeholder OpenAI keys", () => {
+  assert.equal(isOpenAIConfigured({}), false);
+  assert.equal(isOpenAIConfigured({ OPENAI_API_KEY: "   " }), false);
+  assert.equal(
+    isOpenAIConfigured({ OPENAI_API_KEY: "replace_with_your_server_side_openai_key" }),
+    false
+  );
+  assert.equal(isOpenAIConfigured({ OPENAI_API_KEY: "sk-example" }), true);
+});
 
 test("requires a non-empty question and explicit privacy confirmation", () => {
   assert.equal(validateChatRequest({ question: "  ", privacyConfirmed: true }).valid, false);

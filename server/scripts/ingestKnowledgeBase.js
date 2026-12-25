@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import OpenAI from "openai";
 import KnowledgeChunk from "../model/knowledgeChunkModel.js";
+import { isOpenAIConfigured } from "../services/chatbotService.js";
 import {
   EMBEDDING_MODEL,
   MAX_KNOWLEDGE_CHUNKS,
@@ -115,7 +116,7 @@ const main = async () => {
       "Confirm that every source is approved for external AI processing and contains no patient-identifiable data by passing --confirm-approved-non-phi."
     );
   }
-  if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is required for document embeddings.");
+  if (!isOpenAIConfigured()) throw new Error("OPENAI_API_KEY is required for document embeddings.");
   if (!process.env.MONGO_URL) throw new Error("MONGO_URL is required for the knowledge store.");
 
   const fileNames = (await readdir(knowledgeDirectory, { withFileTypes: true }))

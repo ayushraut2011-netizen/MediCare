@@ -14,6 +14,13 @@ import { protect } from "./middleware/authMiddleware.js";
 
 dotenv.config();
 
+const openAIKey = typeof process.env.OPENAI_API_KEY === "string"
+  ? process.env.OPENAI_API_KEY.trim()
+  : "";
+if (!openAIKey || /^replace(?:_|-)?with/i.test(openAIKey)) {
+  console.warn("AI Assistant: OPENAI_API_KEY is missing or still has the example placeholder value.");
+}
+
 const app = express();
 
 // Middleware

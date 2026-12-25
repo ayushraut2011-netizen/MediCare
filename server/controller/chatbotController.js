@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { validateChatRequest } from "../services/chatbotService.js";
+import { isOpenAIConfigured, validateChatRequest } from "../services/chatbotService.js";
 import Admission from "../model/admissionModel.js";
 import Patient from "../model/patientModel.js";
 import {
@@ -53,7 +53,7 @@ export const askChatbot = async (req, res) => {
     }
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!isOpenAIConfigured()) {
     return res.status(503).json({ message: "The AI assistant is not configured. Add OPENAI_API_KEY to the server environment." });
   }
 

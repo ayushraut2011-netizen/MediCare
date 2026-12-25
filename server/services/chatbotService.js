@@ -1,5 +1,10 @@
 export const MAX_CHAT_QUESTION_LENGTH = 1200;
 
+export const isOpenAIConfigured = (env = process.env) => {
+  const apiKey = typeof env.OPENAI_API_KEY === "string" ? env.OPENAI_API_KEY.trim() : "";
+  return Boolean(apiKey) && !/^replace(?:_|-)?with/i.test(apiKey);
+};
+
 const hospitalPatientCountQuestionPatterns = [
   /^how many(?: current| total| registered)? patients?(?: (?:are )?(?:there )?(?:currently )?(?:in|at) (?:this |the |our )?hospital| do we have)?$/i,
   /^(?:what is|what's) (?:the )?(?:current |total )?(?:patient|patients) (?:count|number)(?: (?:in|at) (?:this |the |our )?hospital)?$/i,
