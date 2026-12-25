@@ -1,5 +1,11 @@
 export const MAX_CHAT_QUESTION_LENGTH = 1200;
 
+const hospitalPatientCountQuestionPatterns = [
+  /^how many(?: current| total| registered)? patients?(?: (?:are )?(?:there )?(?:currently )?(?:in|at) (?:this |the |our )?hospital| do we have)?$/i,
+  /^(?:what is|what's) (?:the )?(?:current |total )?(?:patient|patients) (?:count|number)(?: (?:in|at) (?:this |the |our )?hospital)?$/i,
+  /^(?:what is|what's) (?:the )?(?:current |total )?number of patients?(?: (?:in|at) (?:this |the |our )?hospital)?$/i,
+];
+
 const patientSpecificContext = [
   /\bpatient\b/i,
   /\bmedical record\b|\bpatient chart\b/i,
@@ -16,6 +22,14 @@ const patientSpecificContext = [
   /\b[A-Z][a-z]{2,}(?:['’]s)\b/,
 ];
 
+const isHospitalPatientCountQuestion = (question) => {
+  const normalizedQuestion = question
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[?.!]+$/, "");
+  return hospitalPatientCountQuestionPatterns.some((pattern) => pattern.test(normalizedQuestion));
+};
+
 export const validateChatRequest = ({ question, privacyConfirmed }) => {
   if (typeof question !== "string" || !question.trim()) {
     return { valid: false, message: "Enter a question to continue." };
@@ -31,6 +45,9 @@ export const validateChatRequest = ({ question, privacyConfirmed }) => {
       valid: false,
       message: "Confirm that your question contains no patient-identifying or private health information.",
     };
+  }
+  if (isHospitalPatientCountQuestion(question)) {
+    return { valid: true, question: question.trim(), intent: "hospital_patient_count" };
   }
   if (patientSpecificContext.some((pattern) => pattern.test(question))) {
     return {

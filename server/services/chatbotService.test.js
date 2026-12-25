@@ -14,6 +14,7 @@ test("requires a non-empty question and explicit privacy confirmation", () => {
 test("rejects patient-specific and identifying questions before provider calls", () => {
   const examples = [
     "What medications are prescribed to patient 123?",
+    "How many patients named Mary Smith are there?",
     "Show me PAT-12345's appointment.",
     "What appointments does Mary Smith have next week?",
     "What does John's prescription say?",
@@ -24,6 +25,22 @@ test("rejects patient-specific and identifying questions before provider calls",
   for (const question of examples) {
     const result = validateChatRequest({ question, privacyConfirmed: true });
     assert.equal(result.valid, false, question);
+  }
+});
+
+test("classifies hospital-wide patient-count questions for database answers", () => {
+  const questions = [
+    "How many patient in this hospital?",
+    "How many patients are there in this hospital?",
+    "What is the total number of patients in the hospital?",
+    "What is the patient count?",
+  ];
+
+  for (const question of questions) {
+    assert.deepEqual(
+      validateChatRequest({ question, privacyConfirmed: true }),
+      { valid: true, question, intent: "hospital_patient_count" }
+    );
   }
 });
 

@@ -37,6 +37,17 @@ test("requires privacy confirmation before submitting a general question", async
   expect(screen.getByText(/Clinical basics, page 3/)).toBeInTheDocument();
 });
 
+test("offers a hospital-wide patient-count example", () => {
+  render(<ChatbotPage />);
+
+  const questionInput = screen.getByLabelText("Your question");
+  fireEvent.click(screen.getByRole("button", {
+    name: "How many patients are in this hospital?",
+  }));
+
+  expect(questionInput).toHaveValue("How many patients are in this hospital?");
+});
+
 test("displays patient-data rejection from the API", async () => {
   askChatbot.mockRejectedValue({
     response: { data: { message: "Patient-specific questions are unavailable." } },

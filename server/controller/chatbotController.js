@@ -1,5 +1,7 @@
 import OpenAI from "openai";
 import { validateChatRequest } from "../services/chatbotService.js";
+import Admission from "../model/admissionModel.js";
+import Patient from "../model/patientModel.js";
 import {
   formatKnowledgeContext,
   KnowledgeBaseCapacityError,
@@ -22,6 +24,33 @@ export const askChatbot = async (req, res) => {
   const validation = validateChatRequest(req.body || {});
   if (!validation.valid) {
     return res.status(400).json({ message: validation.message });
+  }
+
+  if (validation.intent === "hospital_patient_count") {
+    try {
+      const [registeredPatients, admittedPatients] = await Promise.all([
+        Patient.countDocuments(),
+        Admission.countDocuments({ dischargedAt: null }),
+      ]);
+      const patientNoun = registeredPatients === 1 ? "patient record" : "patient records";
+      const admissionSentence = admittedPatients === 1
+        ? "1 patient is currently admitted."
+        : `${admittedPatients} patients are currently admitted.`;
+
+      return res.status(200).json({
+        answer: `There are ${registeredPatients} ${patientNoun} in the hospital system. ${admissionSentence}`,
+        sources: [{ id: "DB1", title: "Live patient registry and admissions" }],
+        informationalOnly: true,
+      });
+    } catch (error) {
+      console.error("Hospital patient count request failed", {
+        accountId: String(req.user?._id || ""),
+        errorName: error.name || "Error",
+      });
+      return res.status(503).json({
+        message: "The hospital patient count is temporarily unavailable. Please try again.",
+      });
+    }
   }
 
   if (!process.env.OPENAI_API_KEY) {

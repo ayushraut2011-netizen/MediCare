@@ -19,7 +19,7 @@ const translations = {
   pharmacyDescription: "Create and print patient medicine bills",
   openPharmacy: "Open pharmacy",
   aiAssistant: "AI Assistant",
-  assistantDescription: "Ask general healthcare education questions without accessing patient records.",
+  assistantDescription: "Ask general healthcare questions or get non-identifying hospital-wide patient counts.",
   openAssistant: "Open assistant",
 };
 

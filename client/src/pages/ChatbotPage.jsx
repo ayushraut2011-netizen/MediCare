@@ -6,6 +6,7 @@ const EXAMPLE_QUESTIONS = [
   "What does blood pressure measure?",
   "Why is hand hygiene important in hospitals?",
   "What is the difference between a virus and a bacterium?",
+  "How many patients are in this hospital?",
 ];
 
 const ChatbotPage = () => {
